@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetaScope | Metagenomics Analysis Workbench</title>
+<style>
+:root{--navy:#10243e;--navy2:#183b5c;--teal:#0d9488;--cyan:#22b8cf;--bg:#f3f7fb;--card:#fff;--ink:#182638;--muted:#66778b;--line:#dce5ef;--blue:#2563eb;--green:#059669;--amber:#d97706;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2) 60%,#087f8c);color:#fff;padding:25px max(18px,calc((100% - 1240px)/2)) 23px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:13px;background:#ffffff1c;display:grid;place-items:center;font-size:24px}
+h1{font-size:clamp(1.5rem,3vw,2.2rem);margin:0;letter-spacing:-.03em}.sub{color:#d7eaf4;margin:7px 0 0;max-width:850px;line-height:1.5;font-size:.92rem}
+.headerrow{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}.tag{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9be7e0;border:1px solid #ffffff35;border-radius:99px;padding:7px 10px}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;display:flex;gap:5px;overflow-x:auto;padding:8px max(12px,calc((100% - 1240px)/2))}
+nav button{white-space:nowrap;background:transparent;color:#52657b;padding:9px 13px;font-size:.82rem;border-radius:9px;border:0;font-weight:700;cursor:pointer}
+nav button.active{background:#e6f4f6;color:#087f8c}
+main{max-width:1240px;margin:20px auto;padding:0 15px 40px}.notice{background:#fff8e8;border:1px solid #f4d79b;color:#8a5410;padding:12px 15px;border-radius:12px;font-size:.84rem;line-height:1.5;margin-bottom:16px}
+.page{display:none}.page.active{display:block}.grid{display:grid;gap:15px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 5px 20px #163c5b08;min-width:0;margin-bottom:15px}
+.card h2{font-size:1rem;color:var(--navy);margin:0 0 12px}.card h3{font-size:.9rem;margin:0 0 8px;color:#26425e}
+.muted{color:var(--muted);font-size:.84rem;line-height:1.5}.small{font-size:.75rem;color:var(--muted)}
+.kpi{padding:15px}.kpi .label{font-size:.76rem;color:var(--muted);font-weight:700}.kpi .num{font-size:1.65rem;font-weight:800;color:var(--navy);margin:5px 0}.kpi .hint{font-size:.73rem;color:var(--muted)}
+button,.btn{font:inherit;cursor:pointer}.btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:9px;padding:10px 13px;font-size:.82rem;font-weight:750;background:var(--blue);color:#fff;text-decoration:none}.btn.secondary{background:#eaf1fb;color:#24518a}.btn.teal{background:#dff7f2;color:#087f70}.btn.ghost{background:#f0f3f7;color:#475569}.btn.warn{background:#fff1db;color:#9a5a00}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.upload{border:1.5px dashed #9bb3ca;border-radius:12px;padding:17px;background:#f8fbfe}.upload input{max-width:100%;font-size:.82rem;margin:8px 0}
+input[type=text],input[type=number],select{padding:9px 10px;border:1px solid #cbd8e5;border-radius:8px;font:inherit;font-size:.84rem;background:#fff;max-width:100%}
+label{font-size:.78rem;font-weight:700;color:#53677d;display:block;margin-bottom:5px}
+table{border-collapse:collapse;width:100%;font-size:.82rem}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e7edf3}th{color:#60748a;font-size:.73rem;text-transform:uppercase;letter-spacing:.04em}td{color:#26384c}
+.tablewrap{overflow:auto;max-height:310px}
+.barline{height:9px;background:#e8eef5;border-radius:20px;overflow:hidden;min-width:80px}.barline span{display:block;height:100%;background:linear-gradient(90deg,#0d9488,#38bdf8);border-radius:20px}
+canvas{width:100%;height:260px;display:block}.chartbox{min-height:255px}
+.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.step{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fbfdff;position:relative}.step b{display:block;color:#164e75;font-size:.83rem;margin-bottom:5px}.step span{font-size:.72rem;color:var(--muted);line-height:1.4;display:block}.step .n{display:inline-grid;place-items:center;width:22px;height:22px;background:#dff5f3;color:#087f70;border-radius:50%;font-size:.72rem;font-weight:800;margin-bottom:7px}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#e9f3fb;color:#24527b;font-size:.7rem;font-weight:800}.pill.green{background:#e3f7ee;color:#08764e}.pill.amber{background:#fff2d8;color:#995b00}
+.status{padding:10px 12px;border-radius:9px;background:#f0f5fa;color:#40566d;font-size:.82rem;line-height:1.5;margin-top:10px}.status.good{background:#e9f9f1;color:#08764e}.status.error{background:#fff0f0;color:#b42318}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#10243e;color:#d7f3f1;padding:14px;border-radius:10px;font-size:.77rem;line-height:1.55}
+footer{text-align:center;padding:15px;color:#91a0b1;font-size:.74rem}
+@media(max-width:850px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.pipeline{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){.g2,.g3,.g4{grid-template-columns:1fr}.pipeline{grid-template-columns:1fr 1fr}.card{padding:14px}canvas{height:220px}}
+</style>
+</head>
+<body>
+<header><div class="headerrow">
+ <div><div class="brand"><div class="logo">🧬</div><div><h1>MetaScope</h1><div style="font-size:.78rem;color:#b8d9e8">Metagenomics Analysis Workbench</div></div></div>
+ <p class="sub">An interactive learning and exploratory analysis environment for shotgun metagenomic data — from raw FASTQ quality checks to taxonomy, diversity, functional potential and antimicrobial resistance profiling.</p></div>
+ <div class="tag">Educational prototype · Single-file app</div>
+</div></header>
+<nav id="nav">
+<button class="active" data-page="overview">Overview</button><button data-page="data">Data & QC</button><button data-page="taxonomy">Taxonomy</button><button data-page="diversity">Diversity</button><button data-page="function">Functional profile</button><button data-page="amr">AMR & resistome</button><button data-page="pipeline">Workflow & export</button>
+</nav>
+<main>
+<div class="notice"><b>Important scientific limitation:</b> This is a browser-based educational prototype, not a substitute for a validated metagenomics pipeline. It calculates basic read-level QC from uploaded FASTQ files and can visualise user-supplied abundance tables. Demo taxonomic, functional and AMR profiles are illustrative only. It does not perform read alignment, genome assembly, gene prediction, taxonomic classification, pathway reconstruction or ARG detection.</div>
+
+<section id="overview" class="page active">
+ <div class="grid g4">
+  <div class="card kpi"><div class="label">Reads analysed</div><div class="num" id="kReads">—</div><div class="hint">From uploaded FASTQ</div></div>
+  <div class="card kpi"><div class="label">Mean read length</div><div class="num" id="kLength">—</div><div class="hint">Bases per read</div></div>
+  <div class="card kpi"><div class="label">GC content</div><div class="num" id="kGC">—</div><div class="hint">Across analysed reads</div></div>
+  <div class="card kpi"><div class="label">Input status</div><div class="num" id="kStatus" style="font-size:1.1rem">No data</div><div class="hint">FASTQ / abundance tables</div></div>
+ </div>
+ <div class="card"><h2>What does a metagenomic analyser investigate?</h2><div class="grid g3">
+  <div><h3>🦠 Who is there?</h3><p class="muted">Taxonomic composition: domains, phyla, genera and species inferred from sequence data.</p></div>
+  <div><h3>⚙️ What can they do?</h3><p class="muted">Functional potential: genes, enzymes, metabolic pathways and ecological processes.</p></div>
+  <div><h3>🛡️ Which resistance traits occur?</h3><p class="muted">Resistome: antimicrobial resistance genes, classes, mechanisms and their genomic context.</p></div>
+ </div></div>
+ <div class="card"><h2>Typical shotgun metagenomics workflow</h2><div class="pipeline">
+  <div class="step"><div class="n">1</div><b>Raw reads</b><span>FASTQ files, sample metadata, paired-end reads</span></div>
+  <div class="step"><div class="n">2</div><b>Quality control</b><span>FastQC, adapter/quality trimming, host removal</span></div>
+  <div class="step"><div class="n">3</div><b>Taxonomy</b><span>Kraken2/Bracken or MetaPhlAn</span></div>
+  <div class="step"><div class="n">4</div><b>Function & AMR</b><span>HUMAnN, eggNOG, CARD/RGI, AMRFinderPlus</span></div>
+  <div class="step"><div class="n">5</div><b>Interpretation</b><span>Diversity, statistics, visualisation and reporting</span></div>
+ </div></div>
+ <div class="card"><h2>Get started</h2><p class="muted">Load the built-in example to explore the dashboards, or upload your own FASTQ and tabular results.</p><div class="actions"><button class="btn" id="loadDemo">Load illustrative demo dataset</button><button class="btn secondary" data-goto="data">Upload files / run QC →</button></div><div id="demoNotice" class="status">Demo data has not been loaded.</div></div>
+</section>
+
+<section id="data" class="page">
+ <div class="card"><h2>1. Upload raw sequencing reads</h2><p class="muted">Select a FASTQ file (.fastq, .fq, .fastq.gz or .fq.gz). This tool calculates basic read-level metrics in your browser. For very large files, use a dedicated tool such as FastQC or Galaxy.</p>
+ <div class="upload"><label for="fastq">FASTQ input</label><input type="file" id="fastq" accept=".fastq,.fq,.gz,.txt"><div class="actions"><button class="btn" id="runQC">Run basic FASTQ QC</button><button class="btn ghost" id="clearQC">Clear read data</button></div><div id="qcStatus" class="status">No FASTQ selected.</div></div>
+ </div>
+ <div class="grid g4">
+  <div class="card kpi"><div class="label">Reads parsed</div><div class="num" id="qReads">—</div></div>
+  <div class="card kpi"><div class="label">Mean length</div><div class="num" id="qMean">—</div></div>
+  <div class="card kpi"><div class="label">Mean GC</div><div class="num" id="qGC">—</div></div>
+  <div class="card kpi"><div class="label">Mean Q30 bases</div><div class="num" id="qQ30">—</div></div>
+ </div>
+ <div class="grid g2"><div class="card chartbox"><h2>Read length distribution</h2><canvas id="lengthChart"></canvas></div><div class="card chartbox"><h2>Base composition</h2><canvas id="baseChart"></canvas></div></div>
+ <div class="card"><h2>2. Import downstream result tables</h2><p class="muted">Import TSV or CSV tables exported from a validated pipeline. Expected columns: taxonomy <b>taxon, abundance</b>; AMR <b>gene, abundance</b>; function <b>function, abundance</b>. Abundance can be a percentage, count or relative abundance — retain the units in your interpretation.</p>
+ <div class="grid g3">
+  <div class="upload"><label>Taxonomy table</label><input type="file" id="taxFile" accept=".csv,.tsv,.txt"><button class="btn secondary" id="loadTax">Import taxonomy</button></div>
+  <div class="upload"><label>Functional table</label><input type="file" id="funcFile" accept=".csv,.tsv,.txt"><button class="btn secondary" id="loadFunc">Import functions</button></div>
+  <div class="upload"><label>AMR gene table</label><input type="file" id="amrFile" accept=".csv,.tsv,.txt"><button class="btn secondary" id="loadAmr">Import AMR genes</button></div>
+ </div><div id="tableStatus" class="status">No result tables imported.</div></div>
+</section>
+
+<section id="taxonomy" class="page">
+ <div class="grid g2"><div class="card chartbox"><h2>Taxonomic composition</h2><canvas id="taxChart"></canvas><p class="small">Illustrative values until you import your own taxonomy abundance table.</p></div><div class="card"><h2>Taxa abundance table</h2><div class="tablewrap"><table id="taxTable"><thead><tr><th>Taxon</th><th>Abundance</th><th>Relative bar</th></tr></thead><tbody></tbody></table></div></div></div>
+ <div class="card"><h2>Interpretation notes</h2><p class="muted">Taxonomic profiling estimates which organisms contributed DNA to the sample. Classification is affected by database coverage, read length, sequencing depth, contamination, marker choice and classifier settings. Relative abundance is compositional: an increase in one taxon can make others appear proportionally lower even if their absolute abundance has not changed.</p><span class="pill">Common tools: Kraken2 + Bracken</span> <span class="pill">MetaPhlAn</span> <span class="pill">Centrifuge</span></div>
+</section>
+
+<section id="diversity" class="page">
+ <div class="grid g2"><div class="card"><h2>Alpha diversity calculator</h2><p class="muted">Calculates Shannon diversity and Simpson diversity from the currently loaded taxonomic abundances.</p><div class="grid g2"><div class="kpi"><div class="label">Shannon index (H′)</div><div class="num" id="shannon">—</div></div><div class="kpi"><div class="label">Simpson (1 − D)</div><div class="num" id="simpson">—</div></div></div><div class="status" id="divStatus">Load a demo or taxonomy table to calculate.</div></div>
+ <div class="card"><h2>Alpha diversity concepts</h2><p class="muted"><b>Richness:</b> number of taxa observed.</p><p class="muted"><b>Shannon:</b> combines richness and evenness; higher values generally indicate greater diversity.</p><p class="muted"><b>Simpson 1 − D:</b> probability that two randomly selected individuals belong to different taxa; higher values indicate greater diversity.</p><p class="small">These indices depend on the abundance scale and taxonomic resolution. Do not compare samples with incompatible processing or unequal sampling effort without appropriate methods.</p></div></div>
+ <div class="card"><h2>Between-sample diversity (beta diversity)</h2><p class="muted">Beta diversity compares community composition across samples. Common approaches include Bray–Curtis dissimilarity, Jaccard distance, ordination (PCoA/NMDS) and PERMANOVA. This prototype does not calculate beta diversity because a multi-sample feature matrix is required.</p></div>
+</section>
+
+<section id="function" class="page">
+ <div class="grid g2"><div class="card chartbox"><h2>Functional profile</h2><canvas id="funcChart"></canvas><p class="small">Illustrative functional categories or imported function table.</p></div><div class="card"><h2>Functional abundance</h2><div class="tablewrap"><table id="funcTable"><thead><tr><th>Function / pathway</th><th>Abundance</th><th>Relative bar</th></tr></thead><tbody></tbody></table></div></div></div>
+ <div class="card"><h2>What can functional profiling reveal?</h2><div class="grid g3"><div><h3>Carbon & energy</h3><p class="muted">Carbohydrate metabolism, fermentation, respiration and carbon fixation.</p></div><div><h3>Nutrient cycling</h3><p class="muted">Nitrogen transformation, phosphorus acquisition and sulfur cycling.</p></div><div><h3>Enzymes & stress</h3><p class="muted">CAZymes, proteases, oxidative stress and environmental adaptation.</p></div></div><p class="small">Typical tools: HUMAnN, eggNOG-mapper, DRAM, dbCAN and KEGG-based annotation. Gene presence indicates functional potential, not necessarily gene expression or measured activity.</p></div>
+</section>
+
+<section id="amr" class="page">
+ <div class="grid g2"><div class="card chartbox"><h2>AMR gene profile</h2><canvas id="amrChart"></canvas><p class="small">Illustrative only unless imported from a validated AMR screening workflow.</p></div><div class="card"><h2>Detected AMR features</h2><div class="tablewrap"><table id="amrTable"><thead><tr><th>Gene / determinant</th><th>Abundance</th><th>Relative bar</th></tr></thead><tbody></tbody></table></div></div></div>
+ <div class="card"><h2>AMR interpretation checklist</h2><ul class="muted" style="padding-left:20px;line-height:1.8"><li>Record the database and version (e.g. CARD, ResFinder, AMRFinderPlus).</li><li>Report detection thresholds, identity, coverage and model type.</li><li>Distinguish acquired ARGs from intrinsic resistance and mutations.</li><li>Consider mobile genetic elements (plasmids, integrons, transposons) and co-occurring metal resistance genes.</li><li>Do not infer a viable resistant pathogen or clinical risk from an ARG hit alone.</li><li>Confirm important findings using appropriate validation, context and controls.</li></ul><div class="status">A metagenomic ARG match is evidence of a resistance-associated sequence, not by itself proof of phenotypic resistance or transmission risk.</div><p class="small">Common tools: CARD/RGI, AMRFinderPlus, ResFinder, DeepARG; mobile-element context: geNomad, MobileElementFinder and IntegronFinder.</p></div>
+</section>
+
+<section id="pipeline" class="page">
+ <div class="card"><h2>Recommended analysis workflow</h2><div class="pipeline">
+ <div class="step"><div class="n">01</div><b>Pre-processing</b><span>FastQC → MultiQC → fastp / Cutadapt</span></div><div class="step"><div class="n">02</div><b>Contamination</b><span>Remove host reads; screen controls and contaminants</span></div><div class="step"><div class="n">03</div><b>Taxonomic profile</b><span>Kraken2/Bracken or MetaPhlAn; document database</span></div><div class="step"><div class="n">04</div><b>Assembly / genes</b><span>MEGAHIT or metaSPAdes → Prodigal → annotation</span></div><div class="step"><div class="n">05</div><b>Ecological analysis</b><span>R / vegan: diversity, differential abundance, ordination</span></div>
+ </div></div>
+ <div class="card"><h2>Suggested tools and outputs</h2><div class="tablewrap"><table><thead><tr><th>Analysis</th><th>Suggested tools</th><th>Typical output</th></tr></thead><tbody>
+ <tr><td>Read QC</td><td>FastQC, fastp, MultiQC</td><td>Per-base quality, adapter content, read counts</td></tr>
+ <tr><td>Taxonomy</td><td>Kraken2 + Bracken, MetaPhlAn</td><td>Taxonomic abundance matrix</td></tr>
+ <tr><td>Assembly</td><td>MEGAHIT, metaSPAdes</td><td>Contigs, assembly statistics</td></tr>
+ <tr><td>Gene prediction</td><td>Prodigal (meta mode)</td><td>Predicted ORFs / proteins</td></tr>
+ <tr><td>Function</td><td>HUMAnN, eggNOG-mapper, DRAM, dbCAN</td><td>Gene families, pathways, enzyme families</td></tr>
+ <tr><td>AMR</td><td>CARD/RGI, AMRFinderPlus, ResFinder</td><td>ARG hits with identity / coverage evidence</td></tr>
+ <tr><td>Mobile elements</td><td>geNomad, IntegronFinder</td><td>Plasmid / phage / integron context</td></tr>
+ <tr><td>Statistics</td><td>R, vegan, phyloseq, ggplot2</td><td>Diversity, ordination, statistical tests</td></tr>
+ </tbody></table></div></div>
+ <div class="card"><h2>Export current analysis summary</h2><p class="muted">Download a local JSON summary of read QC and the currently loaded abundance tables.</p><div class="actions"><button class="btn" id="exportBtn">Download analysis summary (.json)</button><button class="btn secondary" id="reportBtn">Download simple report (.txt)</button></div><div id="exportStatus" class="status">Exports are generated locally in your browser.</div></div>
+</section>
+<footer>MetaScope educational prototype · All file processing stays in your browser · Validate scientific results with established bioinformatics workflows.</footer>
+</main>
+<script>
+const demo={
+ tax:[['Proteobacteria',42],['Bacteroidota',23],['Firmicutes',15],['Actinobacteriota',9],['Planctomycetota',6],['Other',5]],
+ func:[['Carbohydrate metabolism',24],['Amino acid metabolism',19],['Energy metabolism',17],['Transporters',14],['Stress response',11],['Other functions',15]],
+ amr:[['tetA',18],['sul1',15],['blaTEM',12],['ermB',9],['qnrS',7],['Other ARGs',39]]
+};
+let taxData=[],funcData=[],amrData=[],qc=null,demoLoaded=false;
+const $=id=>document.getElementById(id);
+function setPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));setTimeout(drawAll,40)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>setPage(b.dataset.goto));
+function fmt(n){return Number(n).toLocaleString(undefined,{maximumFractionDigits:2})}
+function parseTable(text){
+ const lines=text.trim().split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)throw Error('Table needs a header row and at least one data row.');
+ const delimiter=lines[0].includes('\t')?'\t':',';const split=s=>s.split(delimiter).map(x=>x.trim().replace(/^"|"$/g,''));
+ const head=split(lines[0]).map(x=>x.toLowerCase());let ni=head.findIndex(x=>['taxon','gene','function','name','feature','pathway','id'].includes(x));let ai=head.findIndex(x=>['abundance','relative_abundance','count','reads','value','percentage','percent'].includes(x));
+ if(ni<0||ai<0)throw Error('Could not identify columns. Include a name column (taxon/gene/function) and abundance column.');
+ return lines.slice(1).map(l=>{const c=split(l);return [c[ni],Number(c[ai])]}).filter(r=>r[0]&&Number.isFinite(r[1])&&r[1]>=0);
+}
+async function importTable(input,type){
+ const f=$(input).files[0];if(!f){$('tableStatus').textContent='Choose a table file first.';return}
+ try{const rows=parseTable(await f.text());if(!rows.length)throw Error('No valid abundance rows found.');if(type==='tax')taxData=rows;if(type==='func')funcData=rows;if(type==='amr')amrData=rows;renderTables();$('tableStatus').textContent=`Imported ${rows.length} rows from ${f.name}.`; $('tableStatus').className='status good';demoLoaded=false;updateKpis();}
+ catch(e){$('tableStatus').textContent=e.message;$('tableStatus').className='status error'}
+}
+$('loadTax').onclick=()=>importTable('taxFile','tax');$('loadFunc').onclick=()=>importTable('funcFile','func');$('loadAmr').onclick=()=>importTable('amrFile','amr');
+function loadDemo(){
+ taxData=demo.tax.map(x=>[...x]);funcData=demo.func.map(x=>[...x]);amrData=demo.amr.map(x=>[...x]);demoLoaded=true;renderTables();updateKpis();
+ $('demoNotice').textContent='Illustrative demo profiles loaded. These are synthetic example values, not results from real samples.';$('demoNotice').className='status good';
+ $('tableStatus').textContent='Illustrative taxonomic, functional and AMR tables are loaded.';$('tableStatus').className='status good';
+}
+$('loadDemo').onclick=loadDemo;
+function renderOne(tableId,rows){
+ const body=$(tableId).querySelector('tbody');body.innerHTML='';const max=Math.max(1,...rows.map(r=>r[1]));
+ rows.slice().sort((a,b)=>b[1]-a[1]).forEach(r=>{const tr=document.createElement('tr');const name=document.createElement('td'),val=document.createElement('td'),bar=document.createElement('td');name.textContent=r[0];val.textContent=fmt(r[1]);const div=document.createElement('div');div.className='barline';const span=document.createElement('span');span.style.width=(r[1]/max*100)+'%';div.append(span);bar.append(div);tr.append(name,val,bar);body.append(tr)});
+}
+function renderTables(){renderOne('taxTable',taxData);renderOne('funcTable',funcData);renderOne('amrTable',amrData);drawAll();calcDiversity()}
+function chart(id,rows){
+ const c=$(id);if(!c)return;const ctx=c.getContext('2d'),dpr=window.devicePixelRatio||1,w=c.clientWidth||500,h=260;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ if(!rows.length){ctx.fillStyle='#8293a6';ctx.font='14px system-ui';ctx.fillText('No data loaded',15,35);return}
+ const colors=['#0d9488','#2563eb','#f59e0b','#8b5cf6','#e76f51','#64748b','#22b8cf','#84a98c'];const total=rows.reduce((s,r)=>s+r[1],0)||1;
+ if(id==='taxChart'){
+  let x=12,y=18,barW=w-24,barH=28;let pos=x;
+  rows.slice(0,8).forEach((r,i)=>{const ww=barW*r[1]/total;ctx.fillStyle=colors[i%colors.length];ctx.fillRect(pos,y,ww-2,barH);pos+=ww});
+  rows.slice(0,8).forEach((r,i)=>{const yy=68+i*27;ctx.fillStyle=colors[i%colors.length];ctx.fillRect(14,yy-10,9,9);ctx.fillStyle='#34465b';ctx.font='12px system-ui';ctx.fillText(r[0],31,yy);ctx.textAlign='right';ctx.fillText(fmt(r[1]),w-14,yy);ctx.textAlign='left'});
+ }else{
+  const max=Math.max(...rows.map(r=>r[1]),1),left= id==='lengthChart'?38:150, right=w-12, top=12, rowH=Math.min(34,(h-28)/rows.length);
+  rows.slice(0,9).forEach((r,i)=>{const yy=top+i*rowH;ctx.fillStyle='#40556b';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText(String(r[0]).slice(0,22),left-8,yy+14);ctx.textAlign='left';ctx.fillStyle='#e9eff5';ctx.fillRect(left,yy,right-left-45,16);ctx.fillStyle=colors[i%colors.length];ctx.fillRect(left,yy,(right-left-45)*r[1]/max,16);ctx.fillStyle='#52657b';ctx.fillText(fmt(r[1]),right-38,yy+13)});
+ }
+}
+function drawAll(){chart('taxChart',taxData);chart('funcChart',funcData);chart('amrChart',amrData);if(qc){chart('lengthChart',qc.lengthBins);chart('baseChart',[['A',qc.bases.A],['C',qc.bases.C],['G',qc.bases.G],['T',qc.bases.T],['N',qc.bases.N]])}}
+function calcDiversity(){
+ if(!taxData.length){$('shannon').textContent='—';$('simpson').textContent='—';$('divStatus').textContent='Load a demo or taxonomy table to calculate.';return}
+ const sum=taxData.reduce((s,r)=>s+r[1],0);if(sum<=0)return;const ps=taxData.map(r=>r[1]/sum).filter(p=>p>0);const H=-ps.reduce((s,p)=>s+p*Math.log(p),0),D=1-ps.reduce((s,p)=>s+p*p,0);
+ $('shannon').textContent=fmt(H);$('simpson').textContent=fmt(D);$('divStatus').textContent=`Calculated from ${ps.length} taxa with total abundance ${fmt(sum)}. Values describe this loaded table only.`;
+}
+function updateKpis(){if(qc){$('kReads').textContent=fmt(qc.reads);$('kLength').textContent=fmt(qc.meanLength)+' bp';$('kGC').textContent=fmt(qc.gc)+'%';$('kStatus').textContent='FASTQ QC';}else{$('kReads').textContent='—';$('kLength').textContent='—';$('kGC').textContent='—';$('kStatus').textContent=demoLoaded?'Demo tables':'No data';}}
+function decodeFastq(text){
+ const lines=text.replace(/\r/g,'').split('\n');while(lines.length&&lines[lines.length-1]==='')lines.pop();
+ if(lines.length%4!==0)throw Error('FASTQ format error: the number of lines is not divisible by four.');
+ let reads=0,totalLen=0,gc=0,baseCount={A:0,C:0,G:0,T:0,N:0},q30=0,qBases=0,lengthBins={};
+ for(let i=0;i<lines.length;i+=4){
+  const h=lines[i],seq=lines[i+1],plus=lines[i+2],qual=lines[i+3];
+  if(!h.startsWith('@')||!plus.startsWith('+')||seq.length!==qual.length)throw Error(`FASTQ format error near record ${reads+1}. Check header, plus line and sequence/quality lengths.`);
+  reads++;totalLen+=seq.length;lengthBins[seq.length]=(lengthBins[seq.length]||0)+1;
+  for(const ch of seq.toUpperCase()){if(baseCount[ch]!==undefined)baseCount[ch]++;if(ch==='G'||ch==='C')gc++;}
+  for(let j=0;j<qual.length;j++){qBases++;if(qual.charCodeAt(j)-33>=30)q30++;}
+ }
+ const bases=Object.values(baseCount).reduce((a,b)=>a+b,0);
+ return {reads,meanLength:totalLen/reads,gc:100*gc/(bases||1),q30:100*q30/(qBases||1),bases:baseCount,lengthBins:Object.entries(lengthBins).map(([k,v])=>[k+' bp',v]).sort((a,b)=>parseInt(a[0])-parseInt(b[0])).slice(0,9)};
+}
+$('runQC').onclick=async()=>{
+ const f=$('fastq').files[0];if(!f){$('qcStatus').textContent='Please choose a FASTQ file.';return}
+ $('qcStatus').textContent='Reading file and calculating basic metrics…';$('qcStatus').className='status';
+ try{
+  let text;if(f.name.toLowerCase().endsWith('.gz')){
+   if(!('DecompressionStream'in window))throw Error('This browser does not support in-browser gzip decompression. Please unzip the FASTQ first.');
+   const stream=f.stream().pipeThrough(new DecompressionStream('gzip'));text=await new Response(stream).text();
+  }else{text=await f.text()}
+  qc=decodeFastq(text);
+  $('qReads').textContent=fmt(qc.reads);$('qMean').textContent=fmt(qc.meanLength)+' bp';$('qGC').textContent=fmt(qc.gc)+'%';$('qQ30').textContent=fmt(qc.q30)+'%';
+  $('qcStatus').textContent=`QC complete for ${f.name}: ${fmt(qc.reads)} reads parsed. This browser parser loads the decompressed file into memory; use FastQC for large production datasets.`;$('qcStatus').className='status good';updateKpis();drawAll();
+ }catch(e){$('qcStatus').textContent=e.message;$('qcStatus').className='status error'}
+};
+$('clearQC').onclick=()=>{qc=null;$('fastq').value='';['qReads','qMean','qGC','qQ30'].forEach(id=>$(id).textContent='—');$('qcStatus').textContent='Read data cleared.';updateKpis();drawAll()};
+function download(name,content,mime){const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function summary(){return {application:'MetaScope educational prototype',generated:new Date().toISOString(),notice:'Demo taxonomic/function/AMR profiles are illustrative. This app does not perform full metagenomic classification, assembly, gene prediction or ARG detection.',read_qc:qc?{reads:qc.reads,mean_read_length_bp:qc.meanLength,gc_percent:qc.gc,q30_base_percent:qc.q30,base_counts:qc.bases}:null,taxonomy:taxData,functional_profile:funcData,amr_profile:amrData,abundance_units:'As provided by imported tables; check source table metadata.'}}
+$('exportBtn').onclick=()=>{download('metagenomics_analysis_summary.json',JSON.stringify(summary(),null,2),'application/json');$('exportStatus').textContent='JSON summary downloaded.'};
+$('reportBtn').onclick=()=>{const s=summary();const txt=['METAGENOMICS ANALYSIS SUMMARY','Generated: '+s.generated,'','SCIENTIFIC LIMITATION',s.notice,'','READ QC',s.read_qc?JSON.stringify(s.read_qc,null,2):'No FASTQ QC data.','','TAXONOMY',JSON.stringify(s.taxonomy,null,2),'','FUNCTIONAL PROFILE',JSON.stringify(s.functional_profile,null,2),'','AMR PROFILE',JSON.stringify(s.amr_profile,null,2)].join('\n');download('metagenomics_analysis_report.txt',txt,'text/plain');$('exportStatus').textContent='Text report downloaded.'};
+window.addEventListener('resize',()=>drawAll());
+loadDemo();
+</script>
+</body>
+</html>
